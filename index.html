@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جزيرة الكنز - ألعاب تعليمية للأطفال</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* التنسيقات الأساسية */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a8fff 0%, #0057b8 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23007bff" fill-opacity="0.1"/></svg>'), 
+                            url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150"><polygon points="75,10 90,50 135,50 100,75 115,115 75,90 35,115 50,75 15,50 60,50" fill="%2300a8ff" fill-opacity="0.1"/></svg>');
+            background-size: 100px 100px, 150px 150px;
+        }
+        
+        /* رأس الصفحة */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        h1 {
+            color: #ffcc00;
+            text-shadow: 3px 3px 0 #ff6600, 6px 6px 0 rgba(0,0,0,0.1);
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 10%;
+            width: 80%;
+            height: 5px;
+            background: linear-gradient(to right, transparent, #ffcc00, transparent);
+            border-radius: 5px;
+        }
+        
+        .subtitle {
+            color: #fff;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            background-color: rgba(0, 87, 184, 0.7);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        
+        /* منطقة اللعبة */
+        .game-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            border: 8px solid #ffcc00;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-container::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: linear-gradient(45deg, #ffcc00, #ff9900, #ff6600, #ffcc00);
+            z-index: -1;
+            border-radius: 30px;
+            animation: borderGlow 3s linear infinite;
+        }
+        
+        @keyframes borderGlow {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        
+        .question-container {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .question-number {
+            background: linear-gradient(to right, #ff6600, #ff9900);
+            color: white;
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 8px rgba(255, 102, 0, 0.3);
+        }
+        
+        .question-text {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #0057b8;
+            line-height: 1.4;
+            font-weight: bold;
+        }
+        
+        /* خيارات الإجابة */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option {
+            background: linear-gradient(to right, #e1f5fe, #b3e5fc);
+            border: 3px solid #4fc3f7;
+            border-radius: 15px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            transition: left 0.5s;
+        }
+        
+        .option:hover::before {
+            left: 100%;
+        }
+        
+        .option:hover {
+            background: linear-gradient(to right, #e1f5fe, #81d4fa);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .option.correct {
+            background: linear-gradient(to right, #c8f7c5, #81c784);
+            border-color: #4caf50;
+            animation: pulse 0.5s;
+        }
+        
+        .option.incorrect {
+            background: linear-gradient(to right, #ffcdd2, #e57373);
+            border-color: #f44336;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .option-icon {
+            display: none; /* إخفاء الأيقونات */
+        }
+        
+        /* شريط التقدم */
+        .progress-container {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-bar {
+            height: 25px;
+            background-color: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4caf50, #8bc34a, #cddc39);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background-image: linear-gradient(-45deg, rgba(255,255,255,0.2) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.2) 75%, transparent 75%, transparent);
+            background-size: 20px 20px;
+            animation: moveStripes 1s linear infinite;
+        }
+        
+        @keyframes moveStripes {
+            0% { background-position: 0 0; }
+            100% { background-position: 20px 0; }
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 1.2rem;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        /* أزرار التحكم */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        button {
+            background: linear-gradient(to bottom, #ffcc00, #ff9900);
+            color: #333;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 30px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:hover {
+            background: linear-gradient(to bottom, #ffd633, #ffad33);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        button:disabled {
+            background: linear-gradient(to bottom, #cccccc, #999999);
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        button:disabled:hover::before {
+            left: -100%;
+        }
+        
+        /* شاشة النتائج */
+        .results-container {
+            text-align: center;
+            padding: 40px;
+            display: none;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 8px solid #ffcc00;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .results-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23ffcc00" fill-opacity="0.1"/></svg>');
+            z-index: 0;
+        }
+        
+        .results-title {
+            color: #ff6600;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .score {
+            font-size: 4rem;
+            color: #4caf50;
+            margin: 20px 0;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 0 #e8f5e9;
+        }
+        
+        .feedback {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #333;
+            position: relative;
+            z-index: 1;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 15px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+        
+        .treasure-chest {
+            font-size: 5rem;
+            margin: 20px 0;
+            color: #ff9900;
+            position: relative;
+            z-index: 1;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        /* التكيف مع الشاشات الصغيرة */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .game-container {
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 1.3rem;
+            }
+            
+            .option {
+                font-size: 1.2rem;
+                padding: 12px 15px;
+            }
+            
+            button {
+                padding: 12px 25px;
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .option {
+                font-size: 1rem;
+            }
+            
+            button {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .score {
+                font-size: 3rem;
+            }
+            
+            .treasure-chest {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>جزيرة الكنز</h1>
+        <p class="subtitle">تعلم استخدام أدوات بديلة عندما لا تجد ما تحتاجه!</p>
+    </header>
+    
+    <div class="progress-container">
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        <div class="progress-text" id="progress-text">السؤال 1 من 10</div>
+    </div>
+    
+    <div class="game-container">
+        <div class="question-container">
+            <div class="question-number" id="question-number">السؤال 1</div>
+            <div class="question-text" id="question-text">كيف أقُص الورقة إذا لم أجد مقصاً؟</div>
+        </div>
+        
+        <div class="options-container" id="options-container">
+            <!-- سيتم ملء الخيارات ديناميكياً -->
+        </div>
+        
+        <div class="controls">
+            <button id="next-btn" disabled>التالي <i class="fas fa-arrow-left"></i></button>
+            <button id="restart-btn"><i class="fas fa-redo"></i> إعادة البدء</button>
+        </div>
+    </div>
+    
+    <div class="results-container" id="results-container">
+        <div class="treasure-chest">
+            <i class="fas fa-treasure-chest"></i>
+        </div>
+        <h2 class="results-title">تهانينا!</h2>
+        <div class="score" id="final-score">0/10</div>
+        <div class="feedback" id="feedback">مستوى رائع!</div>
+        <button id="play-again-btn"><i class="fas fa-play"></i> العب مرة أخرى</button>
+    </div>
+
+    <script>
+        // بيانات الأسئلة
+        const questions = [
+            {
+                question: "كيف أقُص الورقة إذا لم أجد مقصاً؟",
+                options: [
+                    { text: "سكين", correct: false },
+                    { text: "أمزقها بإصبعي", correct: true },
+                    { text: "مفتاح", correct: false }
+                ]
+            },
+            {
+                question: "كيف أرسم دائرة إذا لم أجد برجل؟",
+                options: [
+                    { text: "صحن كبير", correct: false },
+                    { text: "غطاء العلبة", correct: true },
+                    { text: "ملعقة", correct: false }
+                ]
+            },
+            {
+                question: "كيف أنقل الماء إذا لم أجد كوباً؟",
+                options: [
+                    { text: "ورقة", correct: false },
+                    { text: "كوب زبادي", correct: true },
+                    { text: "قلم", correct: false }
+                ]
+            },
+            {
+                question: "كيف ألصق الورق إذا لم أجد صمغاً؟",
+                options: [
+                    { text: "عسل", correct: false },
+                    { text: "شريط لاصق", correct: true },
+                    { text: "ماء", correct: false }
+                ]
+            },
+            {
+                question: "كيف ألعب كرة إذا لم أجد كرة؟",
+                options: [
+                    { text: "كوب زجاجي", correct: false },
+                    { text: "بالون", correct: true },
+                    { text: "قلم رصاص", correct: false }
+                ]
+            },
+            {
+                question: "كيف أرى مكاناً عالياً إذا لم أجد سلمًا؟",
+                options: [
+                    { text: "كرسي هش", correct: false },
+                    { text: "كرسي ثابت", correct: true },
+                    { text: "طاولة صغيرة", correct: false }
+                ]
+            },
+            {
+                question: "كيف أنظف الغبار إذا لم أجد فرشاة؟",
+                options: [
+                    { text: "يد فقط", correct: false },
+                    { text: "قطعة قماش", correct: true },
+                    { text: "دفتر", correct: false }
+                ]
+            },
+            {
+                question: "كيف أفتح علبة إذا لم أجد مفكاً؟",
+                options: [
+                    { text: "قلم", correct: false },
+                    { text: "عملة معدنية", correct: true },
+                    { text: "مقص", correct: false }
+                ]
+            },
+            {
+                question: "كيف أرسم خطاً مستقيماً إذا لم أجد مسطرة؟",
+                options: [
+                    { text: "إصبعي", correct: false },
+                    { text: "حافة الكتاب", correct: true },
+                    { text: "خيط", correct: false }
+                ]
+            },
+            {
+                question: "كيف ألعب سيارة إذا لم أجد سيارة لعبة؟",
+                options: [
+                    { text: "حجر", correct: false },
+                    { text: "علبة صابون", correct: true },
+                    { text: "تفاحة", correct: false }
+                ]
+            }
+        ];
+
+        // المتغيرات العامة
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // عناصر DOM
+        const questionNumberElement = document.getElementById('question-number');
+        const questionTextElement = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-btn');
+        const restartButton = document.getElementById('restart-btn');
+        const playAgainButton = document.getElementById('play-again-btn');
+        const progressElement = document.getElementById('progress');
+        const progressTextElement = document.getElementById('progress-text');
+        const resultsContainer = document.getElementById('results-container');
+        const finalScoreElement = document.getElementById('final-score');
+        const feedbackElement = document.getElementById('feedback');
+
+        // تهيئة اللعبة
+        function initGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            showQuestion();
+            updateProgress();
+            resultsContainer.style.display = 'none';
+            document.querySelector('.game-container').style.display = 'block';
+        }
+
+        // عرض السؤال الحالي
+        function showQuestion() {
+            answered = false;
+            nextButton.disabled = true;
+            
+            const currentQuestion = questions[currentQuestionIndex];
+            questionNumberElement.textContent = `السؤال ${currentQuestionIndex + 1}`;
+            questionTextElement.textContent = currentQuestion.question;
+            
+            optionsContainer.innerHTML = '';
+            
+            currentQuestion.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                // إزالة الأيقونات من العرض
+                optionElement.innerHTML = option.text;
+                
+                optionElement.addEventListener('click', () => selectOption(optionElement, option.correct));
+                optionsContainer.appendChild(optionElement);
+            });
+        }
+
+        // اختيار إجابة
+        function selectOption(optionElement, isCorrect) {
+            if (answered) return;
+            
+            answered = true;
+            
+            // إظهار الإجابة الصحيحة
+            optionsContainer.querySelectorAll('.option').forEach((opt, index) => {
+                opt.classList.remove('correct', 'incorrect');
+                // تحديد الإجابة الصحيحة بناءً على ترتيبها في المصفوفة (العنصر الثاني)
+                if (index === 1) {
+                    opt.classList.add('correct');
+                }
+            });
+            
+            // تحديد إذا كانت الإجابة صحيحة
+            if (isCorrect) {
+                optionElement.classList.add('correct');
+                score++;
+            } else {
+                optionElement.classList.add('incorrect');
+            }
+            
+            nextButton.disabled = false;
+        }
+
+        // الانتقال للسؤال التالي
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        // تحديث شريط التقدم - الإصلاح هنا
+        function updateProgress() {
+            // حساب النسبة المئوية بناءً على السؤال الحالي
+            // نضيف 1 لأن الفهرس يبدأ من 0
+            const progressPercentage = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressElement.style.width = `${progressPercentage}%`;
+            progressTextElement.textContent = `السؤال ${currentQuestionIndex + 1} من ${questions.length}`;
+        }
+
+        // عرض النتائج
+        function showResults() {
+            document.querySelector('.game-container').style.display = 'none';
+            resultsContainer.style.display = 'block';
+            
+            finalScoreElement.textContent = `${score}/${questions.length}`;
+            
+            // إظهار رسالة التقييم
+            let feedback = "";
+            if (score === questions.length) {
+                feedback = "ممتاز! أنت خبير في استخدام البدائل!";
+            } else if (score >= questions.length * 0.7) {
+                feedback = "رائع! لديك مهارة جيدة في التفكير الإبداعي!";
+            } else if (score >= questions.length * 0.5) {
+                feedback = "جيد! يمكنك تحسين مهاراتك بالممارسة!";
+            } else {
+                feedback = "حاول مرة أخرى! ستتحسن مع الممارسة!";
+            }
+            
+            feedbackElement.textContent = feedback;
+            
+            // التأكد من أن شريط التقدم يظهر 100% عند الانتهاء
+            progressElement.style.width = '100%';
+            progressTextElement.textContent = `أكملت جميع الأسئلة!`;
+        }
+
+        // إعادة تشغيل اللعبة
+        function restartGame() {
+            document.querySelector('.game-container').style.display = 'block';
+            initGame();
+        }
+
+        // إضافة المستمعين للأحداث
+        nextButton.addEventListener('click', nextQuestion);
+        restartButton.addEventListener('click', restartGame);
+        playAgainButton.addEventListener('click', restartGame);
+
+        // بدء اللعبة
+        initGame();
+    </script>
+</body>
+</html>
